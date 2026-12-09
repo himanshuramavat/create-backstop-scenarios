@@ -1,0 +1,22 @@
+{
+  "removeSelectors": [
+    "#CybotCookiebotDialog",
+    "#tarteaucitronRoot",
+    "#cookieman-modal",
+    ".modal-backdrop",
+    "#cookieman-settings-btn"
+  ],
+  "hideSelectors": [],
+  "cmpSelectorPresets": [
+    "bootstrap-modal",
+    "cookiebot",
+    "tarteaucitron"
+  ],
+  "cookiesFile": "cookies.json",
+  "knownDifferences": [
+    {
+      "pattern": "canonical",
+      "reason": "expected_hostname"
+    }
+  ]
+}

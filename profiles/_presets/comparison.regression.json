@@ -1,0 +1,23 @@
+{
+  "id": "regression",
+  "description": "Frequent staging-vs-live gate: viewport capture, forgiving dimensions",
+  "viewports": [
+    { "label": "phone", "width": 320, "height": 480 },
+    { "label": "tablet", "width": 1024, "height": 768 },
+    { "label": "desktop", "width": 1280, "height": 1024 }
+  ],
+  "delay": 5000,
+  "requireSameDimensions": false,
+  "misMatchThreshold": 10,
+  "thresholdsByClass": {
+    "control": 10,
+    "hub": 20,
+    "content": 40,
+    "ignore": null
+  },
+  "report": ["browser", "json"],
+  "triageViewports": [
+    { "label": "mobile", "width": 390, "height": 844 },
+    { "label": "desktop", "width": 1440, "height": 1000 }
+  ]
+}

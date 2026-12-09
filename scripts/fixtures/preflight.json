@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-08T00:00:00+00:00",
+  "referenceBase": "https://www.example.com",
+  "testBase": "https://staging.example.com",
+  "routes": [
+    {
+      "path": "/",
+      "class": "hub",
+      "reference": { "status": 200 },
+      "test": { "status": 200 },
+      "statusMatch": true,
+      "flags": []
+    },
+    {
+      "path": "/impressum",
+      "class": "control",
+      "reference": { "status": 200 },
+      "test": { "status": 200 },
+      "statusMatch": true,
+      "flags": []
+    },
+    {
+      "path": "/blog/x",
+      "class": "content",
+      "reference": { "status": 200 },
+      "test": { "status": 200 },
+      "statusMatch": true,
+      "flags": []
+    }
+  ]
+}

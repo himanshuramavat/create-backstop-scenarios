@@ -1,0 +1,13 @@
+{
+  "bootstrap-modal": [
+    ".modal-backdrop",
+    "#cookieman-modal",
+    "#cookieman-settings-btn"
+  ],
+  "cookiebot": [
+    "#CybotCookiebotDialog"
+  ],
+  "tarteaucitron": [
+    "#tarteaucitronRoot"
+  ]
+}

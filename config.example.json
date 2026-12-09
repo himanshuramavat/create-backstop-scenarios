@@ -1,15 +1,34 @@
 {
   "projectId": "example-project",
+  "profile": "profiles/example-project",
+  "comparisonPreset": "regression",
   "locale": "en",
   "chunkSize": 40,
+  "thresholdsByClass": {
+    "control": 10,
+    "hub": 20,
+    "content": 40,
+    "ignore": null
+  },
+  "routeClasses": {
+    "/": "hub",
+    "/impressum": "control",
+    "/datenschutz": "control",
+    "/kontakt": "hub",
+    "/404": "control"
+  },
   "scenarios": {
     "removeSelectors": [
-      "#CybotCookiebotDialog"
+      "#CybotCookiebotDialog",
+      "#tarteaucitronRoot",
+      "#cookieman-modal",
+      ".modal-backdrop",
+      "#cookieman-settings-btn"
     ],
     "hideSelectors": [],
     "delay": 5000,
     "misMatchThreshold": 10,
-    "requireSameDimensions": true
+    "requireSameDimensions": false
   },
   "viewports": [
     {
@@ -34,21 +53,21 @@
     "debug": false,
     "debugWindow": false
   },
-  "report": ["browser"],
+  "report": ["browser", "json"],
   "_comments": {
     "projectId": "Unique identifier for your project",
-    "locale": "Optional. en or de. When set, GUI and CLI use it. When omitted, auto-detect from Accept-Language / $LANG (fallback: en). CLI --lang overrides for one run without writing config.",
-    "chunkSize": "Number of URLs per scenario batch file (default: 40). Lower values = more batches but easier on memory. Higher values = fewer batches but faster processing.",
-    "removeSelectors": "Array of CSS selectors to remove before taking screenshots (e.g., cookie banners, chat widgets)",
-    "hideSelectors": "Array of CSS selectors to temporarily hide (e.g., dynamic content like timestamps)",
-    "delay": "Wait time in milliseconds before taking screenshot (increase for slow-loading pages)",
-    "misMatchThreshold": "Acceptable difference percentage between reference and test (0-100). Lower = stricter, higher = more forgiving",
-    "requireSameDimensions": "Require reference and test images to have same dimensions",
-    "viewports": "Screen sizes to test. Add/remove as needed for your project",
-    "asyncCaptureLimit": "Number of screenshots taken in parallel (lower = more stable, higher = faster)",
-    "asyncCompareLimit": "Number of comparisons done in parallel",
-    "debug": "Enable debug mode for troubleshooting",
-    "debugWindow": "Show browser window during testing (useful for debugging)",
-    "report": "Report types to generate. Options: 'browser', 'CI', 'json'"
+    "profile": "Path to profiles/<id> with routes.manifest.json and site.profile.json",
+    "comparisonPreset": "regression or audit — apply via scripts/apply-profile.php",
+    "thresholdsByClass": "Per-route-class visual thresholds; null = review_only",
+    "routeClasses": "Copied from manifest classes when profile is applied",
+    "locale": "Optional. en or de",
+    "chunkSize": "URLs per scenario batch file",
+    "removeSelectors": "Elements removed before screenshots",
+    "hideSelectors": "Elements hidden before screenshots",
+    "delay": "Wait ms before screenshot",
+    "misMatchThreshold": "Default Backstop threshold (0-100)",
+    "requireSameDimensions": "false recommended for staging-vs-live (content height differs)",
+    "viewports": "Screen sizes for Backstop",
+    "report": "Use browser + json for merge-report.php"
   }
 }

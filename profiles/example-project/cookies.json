@@ -1,0 +1,26 @@
+[
+  {
+    "domain": ".example.com",
+    "path": "/",
+    "name": "CookieConsent",
+    "value": "true",
+    "expirationDate": 1893456000,
+    "hostOnly": false,
+    "httpOnly": false,
+    "secure": true,
+    "session": false,
+    "sameSite": "Lax"
+  },
+  {
+    "domain": ".staging.example.com",
+    "path": "/",
+    "name": "CookieConsent",
+    "value": "true",
+    "expirationDate": 1893456000,
+    "hostOnly": false,
+    "httpOnly": false,
+    "secure": true,
+    "session": false,
+    "sameSite": "Lax"
+  }
+]

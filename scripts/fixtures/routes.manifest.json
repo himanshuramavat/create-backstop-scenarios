@@ -1,0 +1,13 @@
+{
+  "version": "fixture",
+  "source": "manual",
+  "paths": ["/", "/impressum", "/blog/x", "/text-diff", "/noise-dim", "/big-dim"],
+  "classes": {
+    "/": "hub",
+    "/impressum": "control",
+    "/blog/x": "content",
+    "/text-diff": "content",
+    "/noise-dim": "content",
+    "/big-dim": "content"
+  }
+}

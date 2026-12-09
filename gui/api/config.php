@@ -11,7 +11,7 @@ $defaultConfig = [
         'hideSelectors' => [],
         'delay' => 5000,
         'misMatchThreshold' => 10,
-        'requireSameDimensions' => true,
+        'requireSameDimensions' => false,
     ],
     'viewports' => [
         ['label' => 'phone',   'width' => 320,  'height' => 480],
@@ -24,7 +24,7 @@ $defaultConfig = [
         'debug' => false,
         'debugWindow' => false,
     ],
-    'report' => ['browser'],
+    'report' => ['browser', 'json'],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {

@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare staging pages to the live website — screenshots, missing images, PDFs, and text.">
+<title>Staging vs live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+/* Precision QA Console — from Stitch design system (scripts/templates/backstopjs_merge_report_design_system.md) */
+:root {
+  --primary: #0f766e;
+  --on-primary: #ffffff;
+  --primary-container: #ccfbf1;
+  --on-primary-container: #115e59;
+  --surface: #f1f5f9;
+  --surface-lowest: #ffffff;
+  --surface-low: #f8fafc;
+  --surface-container: #e2e8f0;
+  --surface-high: #cbd5e1;
+  --on-surface: #0f172a;
+  --on-surface-variant: #475569;
+  --outline: #94a3b8;
+  --outline-variant: #cbd5e1;
+  --fail: #dc2626;
+  --fail-container: #fef2f2;
+  --on-fail-container: #991b1b;
+  --warn: #d97706;
+  --warn-container: #fffbeb;
+  --on-warn-container: #92400e;
+  --pass: #16a34a;
+  --pass-container: #f0fdf4;
+  --on-pass-container: #166534;
+  --review: #6366f1;
+  --review-container: #eef2ff;
+  --on-review-container: #3730a3;
+  --row-selected: #f0fdfa;
+  --scrim: #0f172a;
+  --font: "IBM Plex Sans", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ease: ease-out;
+  --dur: 120ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; margin: 0; }
+body {
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface);
+  background: var(--surface);
+}
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: 400;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+.header-lab-grid {
+  background-color: var(--surface-lowest);
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 24px;
+}
+.header-inner, .main {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-low);
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.main {
+  padding: 20px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.card {
+  width: 100%;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .meta-grid { grid-template-columns: 7fr 5fr; }
+}
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.meta-title { font-size: 14px; font-weight: 600; }
+.meta-sep { color: var(--on-surface-variant); }
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+.host-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.host-label {
+  width: 64px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.host-row a {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+.host-row a:hover { text-decoration: underline; }
+.meta-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .meta-actions { align-items: flex-end; }
+}
+.help-box {
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+.help-box > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-surface);
+  user-select: none;
+}
+.help-box > summary::-webkit-details-marker { display: none; }
+.help-box > summary::before {
+  content: "▸";
+  color: var(--primary);
+  font-size: 14px;
+  width: 1em;
+}
+.help-box[open] > summary::before { content: "▾"; }
+.help-box > summary:hover { background: var(--surface-low); border-radius: var(--radius-lg); }
+.help-box[open] > summary { border-bottom: 1px solid var(--outline-variant); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.help-body {
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+}
+.help-body h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--on-surface);
+}
+.help-body p { margin: 0; max-width: 72ch; }
+.help-body ul, .help-body dl { margin: 0; padding: 0; }
+.help-body ul { padding-left: 1.2em; }
+.help-body li { margin: 4px 0; }
+.help-body dt {
+  font-weight: 600;
+  color: var(--on-surface);
+  margin-top: 8px;
+}
+.help-body dt:first-child { margin-top: 0; }
+.help-body dd { margin: 2px 0 0; max-width: 72ch; }
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .help-grid { grid-template-columns: 1fr 1fr; }
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--primary);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font: 500 13px/18px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--primary-container); }
+.btn:focus-visible, .chip:focus-visible, .act:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.callout.ok {
+  background: var(--pass-container);
+  color: var(--on-pass-container);
+  border-color: var(--outline-variant);
+}
+.callout.warn {
+  background: var(--warn-container);
+  color: var(--on-warn-container);
+  border-color: var(--warn);
+}
+@media (min-width: 1024px) {
+  .callout.ok { width: auto; }
+}
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.filter-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chips.fail-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  margin-left: 2px;
+  border-left: 1px solid var(--outline-variant);
+}
+.chips.fail-types[hidden] { display: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font: 500 13px/18px var(--font);
+  color: var(--on-surface);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.chip:hover { border-color: var(--primary); }
+.chip.active {
+  border-width: 2px;
+  border-color: var(--primary);
+}
+.chip.muted {
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+}
+.chip.fail-type {
+  font-size: 12px;
+  padding: 3px 10px;
+  color: var(--on-fail-container);
+  border-color: color-mix(in srgb, var(--fail) 35%, var(--outline-variant));
+  background: var(--fail-container);
+}
+.chip.fail-type .n { color: var(--fail); }
+.chip.fail-type.active {
+  border-color: var(--fail);
+  background: color-mix(in srgb, var(--fail-container) 70%, #fff);
+}
+.chip .n { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chip.fail .n { color: var(--fail); }
+.chip.warn .n { color: var(--on-warn-container); }
+.chip.review_only .n { color: var(--on-review-container); }
+.chip.pass .n { color: var(--on-surface-variant); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.search {
+  position: relative;
+}
+.search .material-symbols-outlined {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--on-surface-variant);
+  pointer-events: none;
+  font-size: 18px;
+}
+.search input {
+  width: min(288px, 100vw - 48px);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: 8px;
+  padding: 6px 12px 6px 36px;
+  font: 400 13px/18px var(--font);
+  color: var(--on-surface);
+}
+.search input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+  outline: none;
+}
+.hide-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+  font: 500 13px/18px var(--font);
+}
+.hide-pass input { accent-color: var(--primary); }
+.table-shell {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 1100px;
+}
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-low);
+  border-bottom: 1px solid var(--outline-variant);
+}
+th {
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+th.num { text-align: right; }
+th.expand { width: 36px; padding-left: 8px; padding-right: 8px; }
+td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--outline-variant);
+  vertical-align: middle;
+  font-size: 13px;
+}
+td.expand {
+  padding-left: 8px;
+  padding-right: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+tr.row { cursor: pointer; transition: background-color var(--dur) var(--ease); }
+tr.row:hover td { background: var(--surface-low); }
+tr.row.open td { background: var(--row-selected); }
+tr.row.open td.expand { color: var(--primary); }
+tr.row.pass-row td { opacity: 0.78; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 16px;
+}
+.badge.fail { background: var(--fail-container); color: var(--on-fail-container); }
+.badge.warn { background: var(--warn-container); color: var(--on-warn-container); }
+.badge.pass { background: var(--pass-container); color: var(--on-pass-container); }
+.badge.review_only { background: var(--review-container); color: var(--on-review-container); }
+.cell-mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+.cell-path {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+tr.row.open .cell-path { font-weight: 600; }
+.num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.num.fail { color: var(--fail); }
+.num.warn { color: var(--on-warn-container); }
+.dim-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  background: var(--surface-container);
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.http-bad { color: var(--fail); }
+.hint { color: var(--on-surface-variant); font-size: 13px; line-height: 18px; max-width: 320px; }
+tr.row.open .hint { color: var(--on-surface); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.act {
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font: 600 11px/16px var(--font);
+  letter-spacing: 0.02em;
+  color: var(--on-surface);
+  text-decoration: none;
+  cursor: pointer;
+}
+.act.primary { color: var(--primary); }
+.act.primary.filled {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.act:hover { border-color: var(--primary); }
+.act.disabled, .act:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+.detail td {
+  background: var(--surface-low);
+  padding: 24px;
+  border-top: 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.findings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.findings-bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.findings-reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--fail-container);
+  color: var(--on-fail-container);
+  font-size: 13px;
+  font-weight: 600;
+}
+.findings-reason.warn-tone {
+  background: var(--warn-container);
+  color: var(--on-warn-container);
+}
+.findings-reason.pass-tone {
+  background: var(--pass-container);
+  color: var(--on-pass-container);
+}
+.findings-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+.findings-pill strong { color: var(--on-surface); font-weight: 600; }
+.findings-pill.bad { border-color: color-mix(in srgb, var(--fail) 35%, var(--outline-variant)); color: var(--on-fail-container); }
+.findings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.findings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .findings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .findings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.finding-card {
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.finding-card h4 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.finding-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--on-surface);
+}
+.finding-card .mono {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--on-surface-variant);
+  word-break: break-word;
+}
+.finding-pair {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.finding-pair .k { color: var(--on-surface-variant); font-weight: 500; }
+.finding-pair .v { color: var(--on-surface); word-break: break-word; }
+.thumbs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 768px) {
+  .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.shot {
+  display: block;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur) var(--ease);
+  cursor: zoom-in;
+}
+.shot:hover { border-color: var(--primary); }
+.shot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.shot-title { font-size: 14px; font-weight: 600; }
+.shot-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.shot-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-low);
+}
+.shot-frame img {
+  display: block;
+  width: 100%;
+  height: 24rem;
+  object-fit: cover;
+  object-position: top;
+}
+.shot-empty {
+  height: 12rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
+.empty-row td {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--on-surface-variant);
+}
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--scrim) 85%, transparent);
+}
+.lightbox.open { display: flex; }
+.lightbox-panel { position: relative; max-width: min(96vw, 1400px); }
+.lightbox-panel img {
+  display: block;
+  max-width: min(96vw, 1400px);
+  max-height: 92vh;
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+}
+.lightbox-cap {
+  margin-top: 8px;
+  text-align: center;
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lightbox-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.mode-toggle button {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  font: 600 12px/16px var(--font);
+  letter-spacing: 0.02em;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.mode-toggle button.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.mode-toggle button + button { border-left: 1px solid var(--outline-variant); }
+.browse-shell {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 0;
+  min-height: 70vh;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.browse-list {
+  overflow: auto;
+  max-height: 78vh;
+  border-right: 1px solid var(--outline-variant);
+  background: var(--surface-low);
+}
+.browse-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 10px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--outline-variant);
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.browse-item:hover { background: var(--surface-lowest); }
+.browse-item.active {
+  background: var(--row-selected);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.browse-item .bi-meta {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+}
+.browse-item .bi-path {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-surface);
+  word-break: break-all;
+}
+.browse-item .bi-diff {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.browse-item .bi-diff.fail { color: var(--fail); }
+.browse-item .bi-diff.warn { color: var(--on-warn-container); }
+.browse-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
+.browse-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-lowest);
+}
+.browse-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.browse-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.browse-title h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  font-family: var(--mono);
+  word-break: break-all;
+}
+.browse-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.browse-nav .count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5rem;
+  text-align: center;
+}
+.browse-meta {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--outline-variant);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+.browse-meta .mono { color: var(--on-surface); }
+.browse-shots {
+  padding: 16px 20px 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  overflow: auto;
+  max-height: calc(78vh - 120px);
+}
+@media (min-width: 900px) {
+  .browse-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.browse-shots .shot-frame img {
+  height: auto;
+  max-height: 56vh;
+  object-fit: contain;
+  object-position: top;
+  background: var(--surface-low);
+}
+
+.badge.decision-accept { background: var(--pass-container); color: var(--on-pass-container); }
+.badge.decision-reject { background: var(--fail-container); color: var(--on-fail-container); }
+.act.accept { color: var(--on-pass-container); border-color: color-mix(in srgb, var(--pass) 40%, var(--outline-variant)); }
+.act.accept.active-dec { background: var(--pass); border-color: var(--pass); color: var(--on-primary); }
+.act.reject { color: var(--on-fail-container); border-color: color-mix(in srgb, var(--fail) 40%, var(--outline-variant)); }
+.act.reject.active-dec { background: var(--fail); border-color: var(--fail); color: #fff; }
+.act.clear-dec { color: var(--on-surface-variant); }
+.row-decisions { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.hint { max-width: 180px; }
+.table-shell { -webkit-overflow-scrolling: touch; }
+@media (max-width: 900px) {
+  .table-shell table { min-width: 720px; }
+  th:nth-child(7), td:nth-child(7) { max-width: 140px; } /* cause hint */
+}
+.view-hidden { display: none !important; }
+@media (max-width: 900px) {
+  .browse-shell { grid-template-columns: 1fr; min-height: 0; }
+  .browse-list { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--outline-variant); }
+  .browse-shots { max-height: none; }
+}
+@media (max-width: 900px) {
+  .header-lab-grid, .main { padding-left: 16px; padding-right: 16px; }
+  .shot-frame img { height: 16rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+noscript .noscript {
+  margin: 16px 24px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--warn-container);
+  color: var(--on-warn-container);
+  border: 1px solid var(--warn);
+}
+</style>
+</head>
+<body>
+  <header class="header-lab-grid">
+    <div class="header-inner">
+      <div>
+        <h1>Staging vs live</h1>
+        <p class="subtitle">Page-by-page check: does staging match the live website?</p>
+      </div>
+      <div id="stat-pill" class="stat-pill"></div>
+    </div>
+  </header>
+
+  <noscript><div class="noscript">Turn on JavaScript to filter pages and open screenshot comparisons.</div></noscript>
+
+  <main class="main">
+    <details class="help-box">
+      <summary>How to read this report</summary>
+      <div class="help-body">
+        <p>Each row is one page on one screen size. We compare <strong>staging</strong> (the new site) to <strong>live</strong> (the current public site). Start with <strong>Fail</strong>, fix or accept those, then check Warn.</p>
+        <div class="help-grid">
+          <div>
+            <h3>Results</h3>
+            <ul>
+              <li><strong>Fail</strong> — something important differs (missing content, images, text, or a large visual change).</li>
+              <li><strong>Warn</strong> — smaller difference; worth a look, not always a bug.</li>
+              <li><strong>Pass</strong> — close enough; usually fine to ignore.</li>
+              <li><strong>Accept / Reject</strong> — your decision on this computer only (not saved to the server).</li>
+            </ul>
+            <h3>Screen sizes</h3>
+            <ul>
+              <li><strong>Desktop / Phone / Tablet</strong> — one row per page and screen. Screenshot compare plus content checks (text, images, PDFs, structure) are combined.</li>
+              <li><strong>Desktop (content check)</strong> — only appears if that page had no screenshot run (rare orphan).</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Why it failed (Reason)</h3>
+            <dl>
+              <dt>Content Missing</dt>
+              <dd>A section, block, or whole page looks missing or rearranged — or the page response differs.</dd>
+              <dt>Image Missing</dt>
+              <dd>An image that exists on live is not found on staging.</dd>
+              <dt>Image size</dt>
+              <dd>The same image renders at a different size (gaps of 10px or less are ignored). Often causes a large pink screenshot diff even when text is unchanged.</dd>
+              <dt>PDF Missing</dt>
+              <dd>A PDF file on live is missing on staging.</dd>
+              <dt>Extra on staging</dt>
+              <dd>Staging has extra files or sections that live does not (not the same as something missing on staging).</dd>
+              <dt>Per page missing Image count</dt>
+              <dd>The number of images (or files) on the page does not match between live and staging.</dd>
+              <dt>Per page missing Image/PDF</dt>
+              <dd>Mixed image/PDF file differences between live and staging.</dd>
+              <dt>Word mismatch</dt>
+              <dd>Visible page text really differs (after separating skip-link chrome). We show word counts when that happens.</dd>
+              <dt>Accessibility labels</dt>
+              <dd>Skip links or other accessibility labels differ (for example German vs English “skip to content”). Useful for a11y review — kept separate from page wording.</dd>
+              <dt>Page height</dt>
+              <dd>The page is taller or shorter on staging. Gaps up to about 10–15px are ignored as layout noise.</dd>
+              <dt>Visual difference</dt>
+              <dd>Screenshots look different (fonts, spacing, images) without a clear missing-file reason.</dd>
+            </dl>
+          </div>
+        </div>
+        <p><strong>Tip:</strong> Click a row (or use Browse) to see Live / Staging / Diff pictures side by side. Use the Fail chips to focus on one reason at a time.</p>
+      </div>
+    </details>
+
+    <article class="card" id="banner"></article>
+
+    <section class="toolbar-row">
+      <div class="filter-stack">
+        <div class="chips" id="summary" role="toolbar" aria-label="Result filters"></div>
+        <div class="chips fail-types" id="failTypes" role="toolbar" aria-label="Fail reason filters" hidden></div>
+      </div>
+      <div class="tools">
+        <div class="mode-toggle" role="group" aria-label="View mode">
+          <button type="button" id="modeBrowse" aria-pressed="false">Browse</button>
+          <button type="button" id="modeTable" class="active" aria-pressed="true">Table</button>
+        </div>
+        <div class="search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input type="search" id="filter" placeholder="Search page path or reason…" aria-label="Search page path or reason">
+        </div>
+        <label class="hide-pass">
+          <input type="checkbox" id="hidePass" checked>
+          Hide pass
+        </label>
+        <label class="hide-pass">
+          <input type="checkbox" id="hideAccepted">
+          Hide accepted
+        </label>
+      </div>
+    </section>
+
+    <section class="browse-shell view-hidden" id="view-browse">
+      <div class="browse-list" id="browse-list" role="listbox" aria-label="Pages"></div>
+      <div class="browse-pane" id="browse-pane"></div>
+    </section>
+
+    <section class="table-shell" id="view-table">
+      <table>
+        <thead>
+          <tr>
+            <th class="expand" scope="col"><span class="visually-hidden">Expand</span>▸</th>
+            <th scope="col">Result</th>
+            <th scope="col">Page type</th>
+            <th scope="col">Page</th>
+            <th scope="col">Screen</th>
+            <th class="num" scope="col">Difference</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Your decision</th>
+            <th scope="col">Links</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden onclick="if(event.target===this)closeLb()">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" onclick="closeLb()" aria-label="Close">×</button>
+      <div id="lightbox-slot" data-slot="lightbox-image"></div>
+      <div class="lightbox-cap" id="lightbox-cap"></div>
+    </div>
+  </div>
+
+<script>
+const REPORT = __REPORT_JSON__;
+const tbody = document.getElementById('tbody');
+const filterEl = document.getElementById('filter');
+const hidePassEl = document.getElementById('hidePass');
+const hideAcceptedEl = document.getElementById('hideAccepted');
+const viewBrowse = document.getElementById('view-browse');
+const viewTable = document.getElementById('view-table');
+const browseList = document.getElementById('browse-list');
+const browsePane = document.getElementById('browse-pane');
+const modeBrowseBtn = document.getElementById('modeBrowse');
+const modeTableBtn = document.getElementById('modeTable');
+let resultFilter = null;
+let failTypeFilter = null;
+let openIdx = null;
+let viewMode = 'table';
+let browsePos = 0;
+let visible = [];
+let userPickedMode = false;
+
+const FAIL_TYPE_ORDER = [
+  'content_missing',
+  'image_missing',
+  'image_size',
+  'pdf_missing',
+  'extra_staging',
+  'image_count',
+  'image_pdf_page',
+  'word_mismatch',
+  'a11y',
+  'page_height',
+  'visual',
+];
+const FAIL_TYPE_LABELS = {
+  content_missing: 'Content Missing',
+  image_missing: 'Image Missing',
+  image_size: 'Image size',
+  pdf_missing: 'PDF Missing',
+  extra_staging: 'Extra on staging',
+  image_count: 'Per page missing Image count',
+  image_pdf_page: 'Per page missing Image/PDF',
+  word_mismatch: 'Word mismatch',
+  a11y: 'Accessibility labels',
+  page_height: 'Page height',
+  visual: 'Visual difference',
+};
+const FAIL_TYPE_HELP = {
+  content_missing: 'A section or page structure is missing or rearranged — not mere image/layout shift.',
+  image_missing: 'An image on live is not found on staging.',
+  image_size: 'Same image, different rendered size (>10px). Often inflates screenshot diff %.',
+  pdf_missing: 'A PDF on live is missing on staging.',
+  extra_staging: 'Staging has extra files or sections that live does not.',
+  image_count: 'The number of images or files on the page does not match.',
+  image_pdf_page: 'Mixed image/PDF file differences between live and staging.',
+  word_mismatch: 'Visible page text really differs (word counts shown when available).',
+  a11y: 'Skip links or accessibility labels differ (e.g. German vs English). Kept for a11y review.',
+  page_height: 'Page taller/shorter on staging. Height gaps ≤15px (width ≤10px) are ignored.',
+  visual: 'Screenshots differ without a clear missing-file reason.',
+};
+
+function failTypeKey(r) {
+  return r.causeKey || 'content_missing';
+}
+
+function screenLabel(vp) {
+  const v = String(vp || '').toLowerCase();
+  if (v === 'desktop') return 'Desktop';
+  if (v === 'triage-desktop') return 'Desktop (content check)';
+  if (v === 'phone' || v === 'mobile') return 'Phone';
+  if (v === 'triage-mobile' || v === 'triage-phone') return 'Phone (content check)';
+  if (v === 'tablet') return 'Tablet';
+  if (v.startsWith('triage-')) return v.slice(7) + ' (content check)';
+  return vp || '–';
+}
+
+function countFailTypes() {
+  const counts = {};
+  (REPORT.rows || []).forEach(r => {
+    if (r.result !== 'fail') return;
+    const k = failTypeKey(r);
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  return counts;
+}
+
+const reviewKey = 'merge-review:' + (REPORT.projectId || 'project');
+function loadReviews() {
+  try { return JSON.parse(localStorage.getItem(reviewKey) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveReviews(map) {
+  localStorage.setItem(reviewKey, JSON.stringify(map));
+}
+let reviews = loadReviews();
+function rowKey(r) { return (r.path || '') + '|' + (r.viewport || ''); }
+function getDecision(r) { return reviews[rowKey(r)] || null; }
+function setDecision(r, dec) {
+  const k = rowKey(r);
+  if (!dec) delete reviews[k];
+  else reviews[k] = dec;
+  saveReviews(reviews);
+  render();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function dimLabel(d) {
+  if (!d) return '–';
+  const w = d.width|0, h = d.height|0;
+  if (!w && !h) return 'h+0';
+  const parts = [];
+  if (w) parts.push('w' + (w > 0 ? '+' : '') + w);
+  if (h || !w) parts.push('h' + (h > 0 ? '+' : '') + h);
+  return parts.join(' ');
+}
+
+function badgeText(r) {
+  if (r === 'review_only') return 'REVIEW';
+  return String(r || '').toUpperCase();
+}
+
+function formatGeneratedAt(iso) {
+  if (!iso) return { label: 'unknown time', title: '' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { label: iso, title: iso };
+  const utc = d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+  const local = d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return { label: local + ' · ' + utc, title: iso };
+}
+
+function activeDiffs() {
+  const s = REPORT.summary || {};
+  return (s.fail||0) + (s.warn||0) + (s.review_only||0);
+}
+
+function actionLink(href, label, opts) {
+  opts = opts || {};
+  if (!href) return `<span class="act disabled">${esc(label)}</span>`;
+  const cls = 'act' + (opts.primary ? ' primary' : '') + (opts.filled ? ' filled primary' : '');
+  return `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(label)}</a>`;
+}
+
+function decisionButtons(r) {
+  const d = getDecision(r);
+  return `<span class="row-decisions" onclick="event.stopPropagation()">
+    <button type="button" class="act accept${d==='accept'?' active-dec':''}" data-dec="accept">Accept</button>
+    <button type="button" class="act reject${d==='reject'?' active-dec':''}" data-dec="reject">Reject</button>
+    ${d ? '<button type="button" class="act clear-dec" data-dec="">Clear</button>' : ''}
+  </span>`;
+}
+
+function decisionBadge(r) {
+  const d = getDecision(r);
+  if (!d) return '';
+  return `<span class="badge decision-${esc(d)}">${d === 'accept' ? 'ACCEPTED' : 'REJECTED'}</span>`;
+}
+
+function wireDecisionButtons(root, r) {
+  root.querySelectorAll('[data-dec]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const v = btn.getAttribute('data-dec');
+      setDecision(r, v || null);
+    });
+  });
+}
+
+function primaryActions(r) {
+  return `<div class="actions">
+    ${actionLink(r.diffImage, 'Diff', { primary: true, filled: true })}
+    ${actionLink(r.referenceUrl, 'Live')}
+    ${actionLink(r.testUrl, 'Staging')}
+  </div>`;
+}
+
+function secondaryActions(r) {
+  return `<div class="actions">
+    ${actionLink(r.referenceImage, 'Live shot')}
+    ${actionLink(r.testImage, 'Staging shot')}
+  </div>`;
+}
+
+function buildStat() {
+  const total = (REPORT.rows || []).length;
+  const need = activeDiffs();
+  const accepted = Object.values(reviews).filter(v => v === 'accept').length;
+  const rejected = Object.values(reviews).filter(v => v === 'reject').length;
+  let t = total + ' pages · ' + need + ' need review';
+  if (accepted || rejected) t += ` · ${accepted} accepted / ${rejected} rejected`;
+  if (REPORT.viewportFilter) t += ' · ' + REPORT.viewportFilter + ' only';
+  document.getElementById('stat-pill').textContent = t;
+}
+
+function findingCard(title, bodyHtml) {
+  return `<article class="finding-card"><h4>${esc(title)}</h4>${bodyHtml}</article>`;
+}
+
+function findingsCards(r) {
+  const d = r.contentDiff || {};
+  const flags = r.flags || [];
+  const cards = [];
+  const t = d.text;
+  if (flags.includes('text_mismatch') && t && t.scope !== 'body-legacy-ignored' && t.liveHash !== t.stagingHash) {
+    const wordsOk = t.liveWords != null && t.stagingWords != null;
+    const measure = wordsOk
+      ? `<div class="finding-pair"><span class="k">Live</span><span class="v">${esc(t.liveWords)} words</span><span class="k">Staging</span><span class="v">${esc(t.stagingWords)} words</span></div>`
+      : `<div class="finding-pair"><span class="k">Live</span><span class="v">${esc(t.liveLength)} characters</span><span class="k">Staging</span><span class="v">${esc(t.stagingLength)} characters</span></div>`;
+    const snip = t.snippetLive ? `<span class="mono">…${esc(t.snippetLive)}…</span>` : '';
+    cards.push(findingCard('Word mismatch', `<p>Visible text differs.</p>${measure}${snip}`));
+  }
+  if (flags.includes('a11y_mismatch') && d.a11y) {
+    const fmt = (v) => Array.isArray(v) ? v.join(' · ') : String(v || '–');
+    cards.push(findingCard('Accessibility labels',
+      `<div class="finding-pair"><span class="k">Live</span><span class="v">${esc(fmt(d.a11y.live))}</span><span class="k">Staging</span><span class="v">${esc(fmt(d.a11y.staging))}</span></div>`));
+  }
+  const miss = (d.assets && d.assets.missing) || [];
+  const extra = (d.assets && d.assets.extra) || [];
+  if (miss.length || extra.length) {
+    let body = `<div class="finding-pair"><span class="k">Live</span><span class="v">${esc(d.assets.liveCount)} files</span><span class="k">Staging</span><span class="v">${esc(d.assets.stagingCount)} files</span></div>`;
+    if (miss.length) body += `<span class="mono">Missing on staging: ${esc(miss.map(u => String(u).split('/').pop()).join(', '))}</span>`;
+    if (extra.length) body += `<span class="mono">Only on staging: ${esc(extra.map(u => String(u).split('/').pop()).join(', '))}</span>`;
+    cards.push(findingCard('Files on page', body));
+  }
+  const sizes = (d.images && d.images.sizeMismatches) || [];
+  if (sizes.length) {
+    const s = sizes[0];
+    const name = (s.src || (s.live && s.live.src) || 'img').toString().split('/').pop();
+    cards.push(findingCard('Image size',
+      `<p>${esc(name)}</p><div class="finding-pair"><span class="k">Live</span><span class="v">${esc(s.live.w)}×${esc(s.live.h)}</span><span class="k">Staging</span><span class="v">${esc(s.staging.w)}×${esc(s.staging.h)}</span></div>`));
+  }
+  const sm = (d.structure && d.structure.missing) || [];
+  const se = (d.structure && d.structure.extra) || [];
+  if (sm.length || se.length || (d.structure && d.structure.liveCount !== d.structure.stagingCount)) {
+    let body = `<div class="finding-pair"><span class="k">Live</span><span class="v">${esc(d.structure.liveCount)} sections</span><span class="k">Staging</span><span class="v">${esc(d.structure.stagingCount)} sections</span></div>`;
+    if (sm.length) body += `<span class="mono">Missing: ${esc(sm.slice(0, 3).join(', '))}</span>`;
+    if (se.length) body += `<span class="mono">Extra: ${esc(se.slice(0, 3).join(', '))}</span>`;
+    cards.push(findingCard('Page sections', body));
+  }
+  return cards;
+}
+
+function findingsPanel(r, opts) {
+  opts = opts || {};
+  const httpRaw = r.http ? `${r.http.reference ?? '–'} / ${r.http.test ?? '–'}` : '–';
+  const httpBad = r.http && r.http.match === false;
+  const sizeBit = dimLabel(r.dimensionDifference);
+  const showHeight = sizeBit !== '–' && sizeBit !== 'h+0';
+  const diff = r.misMatchPercentage == null ? null : Number(r.misMatchPercentage).toFixed(2) + '%';
+  const tone = r.result === 'fail' ? '' : (r.result === 'warn' ? ' warn-tone' : ' pass-tone');
+  const pills = [];
+  if (diff != null) {
+    pills.push(`<span class="findings-pill${r.result === 'fail' ? ' bad' : ''}"><strong>Difference</strong> ${esc(diff)}</span>`);
+  }
+  pills.push(`<span class="findings-pill${httpBad ? ' bad' : ''}"><strong>Page status</strong> ${esc(httpRaw)}</span>`);
+  if (showHeight) {
+    pills.push(`<span class="findings-pill"><strong>Page height</strong> ${esc(sizeBit)}</span>`);
+  }
+  const cards = findingsCards(r);
+  const grid = cards.length ? `<div class="findings-grid">${cards.join('')}</div>` : '';
+  const actions = `<div class="findings-actions">${decisionButtons(r)}${opts.extraActions || ''}</div>`;
+  return `<div class="detail-panel">
+    <div class="findings-bar">
+      <div class="findings-bar-main">
+        <span class="findings-reason${tone}">${esc(r.causeHint || 'No automated reason')}</span>
+        ${pills.join('')}
+      </div>
+      ${actions}
+    </div>
+    ${grid}
+  </div>`;
+}
+
+function buildBanner() {
+  const b = document.getElementById('banner');
+  const ref = REPORT.referenceBase || 'not set';
+  const test = REPORT.testBase || 'not set';
+  const callouts = [];
+  if (REPORT.preflightMissing) {
+    callouts.push(`<div class="callout warn" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><span>Page status check is missing — we cannot tell if a page returned an error.</span></div>`);
+  }
+  if (REPORT.triageMissing) {
+    callouts.push(`<div class="callout warn" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><span>Content check is missing — text, images, and PDFs were not compared. Re-run the merge report.</span></div>`);
+  }
+
+  const shots = REPORT.backstopHtmlReport
+    ? `<a class="btn" href="${esc(REPORT.backstopHtmlReport)}" target="_blank" rel="noopener"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Open full screenshot report</a>`
+    : '';
+  const when = formatGeneratedAt(REPORT.generatedAt);
+
+  b.innerHTML = `
+    <div class="meta-grid">
+      <div>
+        <div class="meta-line">
+          <span class="meta-title">${esc(REPORT.projectId || 'project')}</span>
+          <span class="meta-sep">·</span>
+          <span class="mono" title="${esc(when.title)}">Generated ${esc(when.label)}</span>
+        </div>
+        <div class="host-row"><span class="host-label">Live</span><a href="${esc(ref)}" target="_blank" rel="noopener">${esc(ref)}</a></div>
+        <div class="host-row"><span class="host-label">Staging</span><a href="${esc(test)}" target="_blank" rel="noopener">${esc(test)}</a></div>
+      </div>
+      <div class="meta-actions">
+        ${shots}
+        ${callouts.join('')}
+      </div>
+    </div>`;
+}
+
+function buildSummary() {
+  const s = REPORT.summary || {};
+  const sum = document.getElementById('summary');
+  sum.innerHTML = '';
+  const mk = (key, label, muted) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip ' + key + (muted ? ' muted' : '');
+    if (key === 'all' && resultFilter === null) el.classList.add('active');
+    if (resultFilter === key) el.classList.add('active');
+    el.setAttribute('aria-pressed', resultFilter === key || (key === 'all' && resultFilter === null) ? 'true' : 'false');
+    const count = key === 'all' ? (REPORT.rows || []).length : (s[key] || 0);
+    el.innerHTML = `<span>${esc(label)}</span><span class="n">${count}</span>`;
+    el.onclick = () => {
+      const next = (key === 'all' || resultFilter === key) ? null : key;
+      if (next !== 'fail') failTypeFilter = null;
+      resultFilter = next;
+      browsePos = 0;
+      buildSummary();
+      render();
+    };
+    sum.appendChild(el);
+  };
+  mk('all', 'All');
+  mk('fail', 'Fail');
+  mk('warn', 'Warn');
+  mk('review_only', 'Review');
+  mk('pass', 'Pass', true);
+  buildFailTypes();
+}
+
+function buildFailTypes() {
+  const wrap = document.getElementById('failTypes');
+  wrap.innerHTML = '';
+  if (resultFilter !== 'fail') {
+    wrap.hidden = true;
+    return;
+  }
+  const counts = countFailTypes();
+  const keys = FAIL_TYPE_ORDER.filter(k => counts[k]);
+  Object.keys(counts).forEach(k => {
+    if (!keys.includes(k)) keys.push(k);
+  });
+  if (!keys.length) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  const mk = (key, label, count) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'chip fail-type';
+    if (failTypeFilter === key) el.classList.add('active');
+    el.setAttribute('aria-pressed', failTypeFilter === key ? 'true' : 'false');
+    if (FAIL_TYPE_HELP[key]) {
+      el.title = FAIL_TYPE_HELP[key];
+      el.setAttribute('aria-label', label + ': ' + FAIL_TYPE_HELP[key]);
+    }
+    el.innerHTML = `<span>${esc(label)}</span><span class="n">${count}</span>`;
+    el.onclick = () => {
+      failTypeFilter = failTypeFilter === key ? null : key;
+      browsePos = 0;
+      buildFailTypes();
+      render();
+    };
+    wrap.appendChild(el);
+  };
+  keys.forEach(k => mk(k, FAIL_TYPE_LABELS[k] || k, counts[k]));
+}
+
+function setViewMode(mode, fromUser) {
+  if (fromUser) userPickedMode = true;
+  viewMode = mode;
+  const browse = mode === 'browse';
+  viewBrowse.classList.toggle('view-hidden', !browse);
+  viewTable.classList.toggle('view-hidden', browse);
+  modeBrowseBtn.classList.toggle('active', browse);
+  modeTableBtn.classList.toggle('active', !browse);
+  modeBrowseBtn.setAttribute('aria-pressed', browse ? 'true' : 'false');
+  modeTableBtn.setAttribute('aria-pressed', browse ? 'false' : 'true');
+  render();
+}
+
+function filteredEntries() {
+  const qq = (filterEl.value || '').toLowerCase();
+  const hidePass = hidePassEl.checked;
+  const hideAccepted = hideAcceptedEl.checked;
+  const out = [];
+  (REPORT.rows || []).forEach((r, idx) => {
+    if (resultFilter && r.result !== resultFilter) return;
+    if (!resultFilter && hidePass && r.result === 'pass') return;
+    if (failTypeFilter && resultFilter === 'fail') {
+      if (failTypeKey(r) !== failTypeFilter) return;
+    }
+    if (hideAccepted && getDecision(r) === 'accept') return;
+    const hay = [r.result, r.class, r.path, r.viewport, screenLabel(r.viewport), r.source, r.causeHint, getDecision(r) || ''].join(' ').toLowerCase();
+    if (qq && !hay.includes(qq)) return;
+    out.push({ r, idx });
+  });
+  return out;
+}
+
+function shotHtml(src, title, path, viewport) {
+  if (!src) {
+    return `<div class="shot"><div class="shot-head"><span class="shot-title">${esc(title)}</span></div><div class="shot-empty">No image</div></div>`;
+  }
+  const cap = title + ' — ' + path + ' · ' + screenLabel(viewport);
+  return `<button type="button" class="shot" onclick="openLb('${esc(src)}','${esc(cap)}')">
+    <div class="shot-head">
+      <span class="shot-title">${esc(title)}</span>
+      <span class="shot-zoom"><span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">zoom_in</span>click to enlarge</span>
+    </div>
+    <div class="shot-frame"><img src="${esc(src)}" alt="${esc(title + ' screenshot')}" loading="lazy"></div>
+  </button>`;
+}
+
+function renderBrowse() {
+  visible = filteredEntries();
+  if (browsePos >= visible.length) browsePos = Math.max(0, visible.length - 1);
+  browseList.innerHTML = '';
+  if (!visible.length) {
+    browseList.innerHTML = '<div class="browse-empty">No pages match this filter.</div>';
+    browsePane.innerHTML = '<div class="browse-empty">Select a page to compare Live, Staging, and Diff.</div>';
+    return;
+  }
+
+  visible.forEach((entry, pos) => {
+    const r = entry.r;
+    const diff = r.misMatchPercentage == null ? '–' : Number(r.misMatchPercentage).toFixed(2) + '%';
+    const numCls = r.result === 'fail' ? 'fail' : (r.result === 'warn' ? 'warn' : '');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'browse-item' + (pos === browsePos ? ' active' : '');
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', pos === browsePos ? 'true' : 'false');
+    btn.innerHTML = `
+      <span class="badge ${esc(r.result)}">${esc(badgeText(r.result))}</span>
+      <span class="bi-path">${esc(r.path)}</span>
+      <span class="bi-diff ${numCls}">${esc(diff)}</span>
+      <span class="bi-meta">
+        <span>${esc(screenLabel(r.viewport))}</span>
+        <span>${esc(r.causeHint || '')}</span>
+        ${decisionBadge(r)}
+      </span>`;
+    btn.onclick = () => { browsePos = pos; openIdx = entry.idx; renderBrowse(); };
+    browseList.appendChild(btn);
+  });
+
+  const cur = visible[browsePos];
+  const r = cur.r;
+  openIdx = cur.idx;
+
+  browsePane.innerHTML = `
+    <div class="browse-head">
+      <div class="browse-title">
+        <span class="badge ${esc(r.result)}">${esc(badgeText(r.result))}</span>
+        ${decisionBadge(r)}
+        <h2>${esc(r.path)}</h2>
+        <span class="cell-mono">${esc(screenLabel(r.viewport))}</span>
+      </div>
+      <div class="browse-nav">
+        <button type="button" class="act" id="browsePrev" ${browsePos <= 0 ? 'disabled' : ''}>← Prev</button>
+        <span class="count">${browsePos + 1} / ${visible.length}</span>
+        <button type="button" class="act primary filled" id="browseNext" ${browsePos >= visible.length - 1 ? 'disabled' : ''}>Next →</button>
+      </div>
+    </div>
+    ${findingsPanel(r, { extraActions: primaryActions(r) + secondaryActions(r) })}
+    <div class="browse-shots">
+      ${shotHtml(r.referenceImage, 'Live', r.path, r.viewport)}
+      ${shotHtml(r.testImage, 'Staging', r.path, r.viewport)}
+      ${shotHtml(r.diffImage, 'Difference', r.path, r.viewport)}
+    </div>`;
+
+  wireDecisionButtons(browsePane, r);
+  const prev = document.getElementById('browsePrev');
+  const next = document.getElementById('browseNext');
+  if (prev) prev.onclick = () => { if (browsePos > 0) { browsePos--; renderBrowse(); } };
+  if (next) next.onclick = () => { if (browsePos < visible.length - 1) { browsePos++; renderBrowse(); } };
+  const active = browseList.querySelector('.browse-item.active');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function renderTable() {
+  tbody.innerHTML = '';
+  const entries = filteredEntries();
+  if (!entries.length) {
+    const tr = document.createElement('tr');
+    tr.className = 'empty-row';
+    tr.innerHTML = `<td colspan="9">No pages match this filter.</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  entries.forEach(({ r, idx }) => {
+    const diff = r.misMatchPercentage == null ? '–' : Number(r.misMatchPercentage).toFixed(2) + '%';
+    const numCls = r.result === 'fail' ? 'fail' : (r.result === 'warn' ? 'warn' : '');
+    const dec = getDecision(r);
+    const causeShort = r.causeHint || '';
+
+    const tr = document.createElement('tr');
+    tr.className = 'row' + (openIdx === idx ? ' open' : '') + (r.result === 'pass' ? ' pass-row' : '');
+    if (openIdx === idx) tr.setAttribute('aria-selected', 'true');
+    tr.innerHTML = `
+      <td class="expand">${openIdx === idx ? '▾' : '▸'}</td>
+      <td><span class="badge ${esc(r.result)}">${esc(badgeText(r.result))}</span></td>
+      <td class="cell-mono">${esc(r.class)}</td>
+      <td class="cell-path">${esc(r.path)}</td>
+      <td class="cell-mono">${esc(screenLabel(r.viewport))}</td>
+      <td class="num ${numCls}">${esc(diff)}</td>
+      <td class="hint" title="${esc(FAIL_TYPE_HELP[failTypeKey(r)] || '')}">${esc(causeShort)}</td>
+      <td>${dec ? decisionBadge(r) : '<span class="cell-mono">–</span>'}</td>
+      <td>${primaryActions(r)}</td>`;
+    tr.onclick = () => { openIdx = openIdx === idx ? null : idx; renderTable(); };
+    tbody.appendChild(tr);
+
+    if (openIdx === idx) {
+      const det = document.createElement('tr');
+      det.className = 'detail';
+      det.innerHTML = `<td colspan="9">
+        ${findingsPanel(r, { extraActions: secondaryActions(r) })}
+        <div class="thumbs">
+          ${shotHtml(r.referenceImage, 'Live', r.path, r.viewport)}
+          ${shotHtml(r.testImage, 'Staging', r.path, r.viewport)}
+          ${shotHtml(r.diffImage, 'Difference', r.path, r.viewport)}
+        </div>
+      </td>`;
+      wireDecisionButtons(det, r);
+      tbody.appendChild(det);
+    }
+  });
+}
+
+function render() {
+  buildStat();
+  if (viewMode === 'browse') renderBrowse();
+  else renderTable();
+}
+
+function openLb(src, cap) {
+  document.getElementById('lightbox-slot').innerHTML = `<img src="${esc(src)}" alt="Enlarged screenshot">`;
+  document.getElementById('lightbox-cap').textContent = cap || '';
+  const lb = document.getElementById('lightbox');
+  lb.hidden = false;
+  lb.classList.add('open');
+}
+function closeLb() {
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('open');
+  lb.hidden = true;
+  document.getElementById('lightbox-slot').innerHTML = '';
+  document.getElementById('lightbox-cap').textContent = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLb(); return; }
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (viewMode !== 'browse') return;
+  if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'ArrowRight' || e.key === 'n') {
+    e.preventDefault();
+    if (browsePos < visible.length - 1) { browsePos++; renderBrowse(); }
+  } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'ArrowLeft' || e.key === 'p') {
+    e.preventDefault();
+    if (browsePos > 0) { browsePos--; renderBrowse(); }
+  } else if (e.key === 'a') {
+    if (visible[browsePos]) setDecision(visible[browsePos].r, 'accept');
+  } else if (e.key === 'r') {
+    if (visible[browsePos]) setDecision(visible[browsePos].r, 'reject');
+  }
+});
+
+modeBrowseBtn.addEventListener('click', () => setViewMode('browse', true));
+modeTableBtn.addEventListener('click', () => setViewMode('table', true));
+filterEl.addEventListener('input', () => { browsePos = 0; render(); });
+hidePassEl.addEventListener('change', () => { browsePos = 0; render(); });
+hideAcceptedEl.addEventListener('change', () => { browsePos = 0; render(); });
+
+function preferMobileBrowse() {
+  if (userPickedMode) return;
+  if (window.matchMedia('(max-width: 900px)').matches) setViewMode('browse');
+  else setViewMode('table');
+}
+
+buildBanner();
+buildSummary();
+preferMobileBrowse();
+window.matchMedia('(max-width: 900px)').addEventListener('change', preferMobileBrowse);
+</script>
+</body>
+</html>

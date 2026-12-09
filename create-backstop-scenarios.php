@@ -37,6 +37,7 @@ function getArguments() {
         "test:",        // Test domain (optional)
         "reference:",   // Reference domain (optional)
         "urls:",        // URLs file path (optional)
+        "manifest:",    // Route manifest → write crawled_urls then generate
     );
     $options = getopt($shortopts, $longopts);
 
@@ -59,11 +60,16 @@ function showHelp() {
     echo cliT('cli.create.opt_urls') . "\n";
     echo cliT('cli.create.opt_test') . "\n";
     echo cliT('cli.create.opt_reference') . "\n";
+    echo "  --manifest=PATH         routes.manifest.json (writes crawled_urls.txt from paths)\n";
     echo "  --help                  Show this help message\n";
     echo cliT('cli.lang.option') . "\n\n";
     echo "Example:\n";
     echo "  ddev exec php create-backstop-scenarios.php \\\n";
     echo "    --test=https://example.ddev.site \\\n";
+    echo "    --reference=https://www.example.com\n\n";
+    echo "  ddev exec php create-backstop-scenarios.php \\\n";
+    echo "    --manifest=profiles/example-project/routes.manifest.json \\\n";
+    echo "    --test=https://staging.example.com \\\n";
     echo "    --reference=https://www.example.com\n\n";
 }
 
@@ -82,6 +88,23 @@ if (!isset($options['test']) || !isset($options['reference'])) {
 
 $testDomain = rtrim($options['test'], '/');
 $referenceDomain = rtrim($options['reference'], '/');
+
+if (!empty($options['manifest'])) {
+    require_once __DIR__ . '/src/Profile.php';
+    $manifestPath = $options['manifest'];
+    if (!str_starts_with($manifestPath, '/')) {
+        $manifestPath = __DIR__ . '/' . ltrim($manifestPath, '/');
+    }
+    if (!is_file($manifestPath)) {
+        echo "Manifest not found: {$options['manifest']}\n";
+        exit(1);
+    }
+    $manifest = Profile::loadJson($manifestPath);
+    $urlsFromManifest = Profile::manifestToUrls($manifest, $referenceDomain);
+    $urlsFile = __DIR__ . '/crawled_urls.txt';
+    Profile::writeCrawledUrls($urlsFromManifest, $urlsFile);
+    echo "Wrote " . count($urlsFromManifest) . " URLs from manifest → crawled_urls.txt\n\n";
+}
 
 // Validate URLs
 if (!filter_var($testDomain, FILTER_VALIDATE_URL)) {

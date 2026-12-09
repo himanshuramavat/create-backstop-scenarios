@@ -365,6 +365,27 @@ input[type=checkbox] { width: auto; margin-right: 6px; }
       </div>
     </div>
 
+    <div class="form-row-inline">
+      <div class="form-row">
+        <label data-i18n="gui.config.profile">Profile path</label>
+        <select id="cfg-profile">
+          <option value="">—</option>
+        </select>
+        <small data-i18n="gui.config.profile_hint">profiles/&lt;id&gt; with routes.manifest.json</small>
+      </div>
+      <div class="form-row">
+        <label data-i18n="gui.config.preset">Comparison preset</label>
+        <select id="cfg-preset">
+          <option value="regression">regression</option>
+          <option value="audit">audit</option>
+        </select>
+        <small data-i18n="gui.config.preset_hint">regression = frequent gate; audit = stricter</small>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-bottom:12px">
+      <button type="button" class="btn btn-outline" onclick="applyProfile()" data-i18n="gui.config.apply_profile">Apply profile + preset</button>
+    </div>
+
     <div class="form-row">
       <label><span data-i18n="gui.config.remove_selectors">Remove-Selektoren</span> <small style="display:inline;font-weight:400" data-i18n="gui.config.remove_selectors_hint">(werden komplett entfernt, z.B. Cookie-Banner)</small></label>
       <textarea id="cfg-removeSelectors" rows="3" placeholder="#CybotCookiebotDialog&#10;.cookie-banner&#10;#chat-widget"></textarea>
@@ -427,6 +448,8 @@ input[type=checkbox] { width: auto; margin-right: 6px; }
         <label for="mode-crawl" data-i18n="gui.crawl.mode_crawl">Website crawlen</label>
         <input type="radio" id="mode-manual" name="crawl-mode" value="manual">
         <label for="mode-manual" data-i18n="gui.crawl.mode_manual">Eigene URL-Liste</label>
+        <input type="radio" id="mode-manifest" name="crawl-mode" value="manifest">
+        <label for="mode-manifest" data-i18n="gui.crawl.mode_manifest">From manifest</label>
       </div>
     </div>
 
@@ -599,6 +622,29 @@ input[type=checkbox] { width: auto; margin-right: 6px; }
            class="btn btn-outline btn-sm" style="display:none" data-i18n="gui.test.last_report">
           📊 Letzten Testergebnis-Bericht öffnen
         </a>
+        <a id="merge-report-link" href="/gui/merge-report.php" target="_blank"
+           class="btn btn-outline btn-sm" data-i18n="gui.test.merge_report">
+          Merge report
+        </a>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label data-i18n="gui.test.preflight_ref">Preflight reference</label>
+            <input type="url" id="preflight-reference" placeholder="https://www.example.com">
+          </div>
+          <div class="form-row">
+            <label data-i18n="gui.test.preflight_test">Preflight test</label>
+            <input type="url" id="preflight-test" placeholder="https://staging.example.com">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" id="btn-preflight" onclick="runPreflight()" data-i18n="gui.test.preflight">HTTP preflight</button>
+          <button class="btn btn-outline" id="btn-triage" onclick="runTriage()" data-i18n="gui.test.triage">Run triage</button>
+          <button class="btn btn-outline" id="btn-merge" onclick="runMerge()" data-i18n="gui.test.merge">Merge report</button>
+          <button class="btn btn-outline" id="btn-archive" onclick="runArchive()" data-i18n="gui.test.archive">Archive run (zip)</button>
+        </div>
       </div>
     </div>
 
@@ -774,8 +820,26 @@ const defaultViewports = [
   { label: 'desktop', width: 1280, height: 1024 },
 ];
 
+async function loadProfiles() {
+  try {
+    const res = await fetch('/gui/api/profile.php?action=list');
+    const json = await res.json();
+    const sel = document.getElementById('cfg-profile');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">—</option>';
+    (json.profiles || []).forEach(p => {
+      const o = document.createElement('option');
+      o.value = p;
+      o.textContent = p;
+      sel.appendChild(o);
+    });
+    if (current) sel.value = current;
+  } catch (e) { /* ignore */ }
+}
+
 async function loadConfig() {
   try {
+    await loadProfiles();
     const res = await fetch('/gui/api/config.php');
     const json = await res.json();
     const c = json.config;
@@ -791,10 +855,35 @@ async function loadConfig() {
       (c.scenarios?.removeSelectors || []).join('\n');
     document.getElementById('cfg-hideSelectors').value =
       (c.scenarios?.hideSelectors || []).join('\n');
+    if (c.profile) document.getElementById('cfg-profile').value = c.profile;
+    if (c.comparisonPreset) document.getElementById('cfg-preset').value = c.comparisonPreset;
     renderViewports(c.viewports || defaultViewports);
     if (json.exists) markDone(1);
   } catch(e) {
     renderViewports(defaultViewports);
+  }
+}
+
+async function applyProfile() {
+  clearAlert('cfg-alert');
+  const profile = document.getElementById('cfg-profile').value;
+  const preset = document.getElementById('cfg-preset').value || 'regression';
+  if (!profile) { showAlert('cfg-alert', t('gui.config.profile_required')); return; }
+  try {
+    const res = await fetch('/gui/api/profile.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'apply', profile, preset, lang: currentLocale }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      showAlert('cfg-alert', t('gui.config.profile_applied'), 'success');
+      await loadConfig();
+    } else {
+      showAlert('cfg-alert', json.error || t('gui.config.save_error'));
+    }
+  } catch (e) {
+    showAlert('cfg-alert', t('gui.config.network_error', {message: e.message}));
   }
 }
 
@@ -844,6 +933,8 @@ async function saveConfig() {
 
   const config = {
     projectId,
+    profile: document.getElementById('cfg-profile').value || undefined,
+    comparisonPreset: document.getElementById('cfg-preset').value || 'regression',
     locale: currentLocale,
     chunkSize: parseInt(document.getElementById('cfg-chunkSize').value) || 40,
     scenarios: {
@@ -851,11 +942,11 @@ async function saveConfig() {
       hideSelectors:   parseSelectors(document.getElementById('cfg-hideSelectors').value),
       delay:           parseInt(document.getElementById('cfg-delay').value) || 5000,
       misMatchThreshold: parseFloat(document.getElementById('cfg-misMatch').value) || 10,
-      requireSameDimensions: true,
+      requireSameDimensions: false,
     },
     viewports: collectViewports(),
     engine: { asyncCaptureLimit: 5, asyncCompareLimit: 50, debug: false, debugWindow: false },
-    report: ['browser'],
+    report: ['browser', 'json'],
   };
 
   try {
@@ -879,14 +970,50 @@ async function saveConfig() {
 // ═══════════════════════════════════════════════════ STEP 2: CRAWL
 function updateCrawlModeLabel() {
   const mode = document.querySelector('input[name="crawl-mode"]:checked').value;
-  document.getElementById('crawl-auto-fields').style.display = mode === 'manual' ? 'none' : '';
+  const isManifest = mode === 'manifest';
+  document.getElementById('crawl-auto-fields').style.display = (mode === 'manual' || isManifest) ? 'none' : '';
   document.getElementById('crawl-manual-fields').style.display = mode === 'manual' ? '' : 'none';
-  document.getElementById('btn-crawl').textContent = mode === 'manual' ? t('gui.crawl.adopt') : t('gui.crawl.collect');
-  if (mode !== 'manual') {
+  let btnLabel = t('gui.crawl.collect');
+  if (mode === 'manual') btnLabel = t('gui.crawl.adopt');
+  if (isManifest) btnLabel = t('gui.crawl.from_manifest');
+  document.getElementById('btn-crawl').textContent = btnLabel;
+  if (mode !== 'manual' && !isManifest) {
     document.getElementById('url-label').textContent =
       mode === 'sitemap' ? t('gui.crawl.url_sitemap') : t('gui.crawl.url_start');
     document.getElementById('crawl-url').placeholder =
       mode === 'sitemap' ? 'https://www.example.com/sitemap.xml' : 'https://www.example.com';
+  }
+}
+
+async function loadFromManifest() {
+  clearAlert('crawl-alert');
+  const profile = document.getElementById('cfg-profile')?.value
+    || (await fetch('/gui/api/config.php').then(r => r.json()).then(j => j.config?.profile).catch(() => null));
+  const reference = prompt(t('gui.crawl.manifest_ref_prompt'), 'https://www.example.com/');
+  if (!profile) { showAlert('crawl-alert', t('gui.config.profile_required')); return; }
+  if (!reference || !/^https?:\/\//i.test(reference)) { showAlert('crawl-alert', t('gui.crawl.url_scheme')); return; }
+  const btn = document.getElementById('btn-crawl');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> ' + t('gui.common.running');
+  try {
+    const res = await fetch('/gui/api/profile.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'to-crawled', profile, reference }),
+    });
+    const json = await res.json();
+    btn.disabled = false;
+    btn.innerHTML = t('gui.crawl.from_manifest');
+    if (json.success) {
+      showAlert('crawl-alert', t('gui.crawl.manifest_success', {count: json.count}), 'success');
+      markDone(2);
+    } else {
+      showAlert('crawl-alert', json.error || t('gui.crawl.error'));
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = t('gui.crawl.from_manifest');
+    showAlert('crawl-alert', t('gui.config.network_error', {message: e.message}));
   }
 }
 
@@ -897,6 +1024,10 @@ function startCrawl() {
 
   if (mode === 'manual') {
     saveManualUrls();
+    return;
+  }
+  if (mode === 'manifest') {
+    loadFromManifest();
     return;
   }
 
@@ -1146,10 +1277,65 @@ function runBackstop(action) {
   });
 }
 
+function workflowProfilePath() {
+  return document.getElementById('cfg-profile')?.value || '';
+}
+
+function runWorkflowStream(url, label) {
+  if (backstopRunning) return;
+  clearAlert('test-alert');
+  termClear('test-output');
+  setTestRunning(true, label);
+  runStream(url, 'test-output', (success) => {
+    setTestRunning(false, null);
+    if (success) showAlert('test-alert', t('gui.test.workflow_ok'), 'success');
+    else showAlert('test-alert', t('gui.test.workflow_error'), 'warning');
+  });
+}
+
+function runPreflight() {
+  const profile = workflowProfilePath();
+  const reference = document.getElementById('preflight-reference').value.trim();
+  const test = document.getElementById('preflight-test').value.trim();
+  if (!profile) { showAlert('test-alert', t('gui.config.profile_required')); return; }
+  if (!reference || !test) { showAlert('test-alert', t('gui.test.preflight_hosts')); return; }
+  const manifest = profile + '/routes.manifest.json';
+  const url = `/gui/api/stream/preflight.php?manifest=${encodeURIComponent(manifest)}&reference=${encodeURIComponent(reference)}&test=${encodeURIComponent(test)}`;
+  runWorkflowStream(url, 'preflight');
+}
+
+function runTriage() {
+  const profile = workflowProfilePath();
+  const reference = document.getElementById('preflight-reference').value.trim();
+  const test = document.getElementById('preflight-test').value.trim();
+  if (!profile) { showAlert('test-alert', t('gui.config.profile_required')); return; }
+  if (!reference || !test) { showAlert('test-alert', t('gui.test.preflight_hosts')); return; }
+  const manifest = profile + '/routes.manifest.json';
+  const url = `/gui/api/stream/triage.php?action=run&manifest=${encodeURIComponent(manifest)}&reference=${encodeURIComponent(reference)}&test=${encodeURIComponent(test)}&limit=3`;
+  runWorkflowStream(url, 'triage');
+}
+
+function runMerge() {
+  const profile = workflowProfilePath();
+  const reference = document.getElementById('preflight-reference').value.trim();
+  const test = document.getElementById('preflight-test').value.trim();
+  const params = new URLSearchParams();
+  if (profile) params.set('manifest', profile + '/routes.manifest.json');
+  if (reference) params.set('reference', reference);
+  if (test) params.set('test', test);
+  const qs = params.toString();
+  runWorkflowStream('/gui/api/stream/merge.php' + (qs ? '?' + qs : ''), 'merge');
+}
+
+function runArchive() {
+  runWorkflowStream('/gui/api/stream/archive.php', 'archive');
+}
+
 function setTestRunning(running, action) {
   backstopRunning = running;
-  ['btn-next','btn-reference','btn-test','btn-done','btn-skip','btn-reset'].forEach(id => {
+  ['btn-next','btn-reference','btn-test','btn-done','btn-skip','btn-reset','btn-preflight','btn-triage','btn-merge','btn-archive'].forEach(id => {
     const btn = document.getElementById(id);
+    if (!btn) return;
     if (running) {
       btn.disabled = true;
       if (btn.id === 'btn-' + (action === 'reference' ? 'reference' : action === 'test' ? 'test' : action)) {
@@ -1164,6 +1350,10 @@ function setTestRunning(running, action) {
         'btn-done':      t('gui.test.mark_done'),
         'btn-skip':      t('gui.test.skip'),
         'btn-reset':     t('gui.test.reset_all'),
+        'btn-preflight': t('gui.test.preflight'),
+        'btn-triage':    t('gui.test.triage'),
+        'btn-merge':     t('gui.test.merge'),
+        'btn-archive':   t('gui.test.archive'),
       };
       btn.innerHTML = labels[btn.id] || btn.innerHTML;
     }

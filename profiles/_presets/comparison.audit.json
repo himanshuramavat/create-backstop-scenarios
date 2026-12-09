@@ -1,0 +1,23 @@
+{
+  "id": "audit",
+  "description": "Pre-release audit: same viewports, stricter control/hub thresholds",
+  "viewports": [
+    { "label": "phone", "width": 390, "height": 844 },
+    { "label": "tablet", "width": 1024, "height": 768 },
+    { "label": "desktop", "width": 1440, "height": 1000 }
+  ],
+  "delay": 5000,
+  "requireSameDimensions": false,
+  "misMatchThreshold": 10,
+  "thresholdsByClass": {
+    "control": 5,
+    "hub": 15,
+    "content": 35,
+    "ignore": null
+  },
+  "report": ["browser", "json"],
+  "triageViewports": [
+    { "label": "mobile", "width": 390, "height": 844 },
+    { "label": "desktop", "width": 1440, "height": 1000 }
+  ]
+}

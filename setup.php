@@ -345,7 +345,7 @@ $config = [
         'hideSelectors' => $hideSelectors,
         'delay' => $delay,
         'misMatchThreshold' => $misMatchThreshold,
-        'requireSameDimensions' => true,
+        'requireSameDimensions' => false,
     ],
     'viewports' => $viewports,
     'engine' => $engine,

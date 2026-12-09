@@ -52,3 +52,11 @@ crawled_urls.txt
 
 # Scenario files (generated)
 scenarios/
+
+# BackstopJS init default (we use backstop.js)
+backstop.json
+
+# Local agent/skill tooling
+.agents/
+skills-lock.json
+

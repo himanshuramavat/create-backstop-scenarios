@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-12-08T00:00:00+00:00",
+  "source": "fixture",
+  "referenceBase": "https://www.example.com",
+  "testBase": "https://staging.example.com",
+  "routes": [
+    {
+      "path": "/text-diff",
+      "viewport": "desktop",
+      "live": {
+        "url": "https://www.example.com/text-diff",
+        "status": 200,
+        "data": {
+          "title": "Live DE",
+          "lang": "de",
+          "h1": ["Hallo"],
+          "textLength": 12,
+            "content": {
+            "textHash": "aaa",
+            "textLength": 12,
+            "textScope": "main",
+            "assets": [],
+            "images": [],
+            "structure": ["div|#c1|ce-text"]
+          }
+        }
+      },
+      "staging": {
+        "url": "https://staging.example.com/text-diff",
+        "status": 200,
+        "data": {
+          "title": "Staging EN",
+          "lang": "en",
+          "h1": ["Hello"],
+          "textLength": 11,
+          "content": {
+            "textHash": "bbb",
+            "textLength": 11,
+            "textScope": "main",
+            "assets": [],
+            "images": [],
+            "structure": ["div|#c1|ce-text"]
+          }
+        }
+      },
+      "visual": { "width": 1440, "height": 1000, "diff_percent": 8 },
+      "flags": ["text_mismatch"],
+      "contentDiff": {
+        "text": {
+          "liveHash": "aaa",
+          "stagingHash": "bbb",
+          "liveLength": 12,
+          "stagingLength": 11,
+          "snippetLive": "Hallo Welt",
+          "snippetStaging": "Hello World"
+        },
+        "assets": { "missing": [], "extra": [], "liveCount": 0, "stagingCount": 0 },
+        "images": { "sizeMismatches": [] },
+        "structure": { "missing": [], "extra": [], "liveCount": 1, "stagingCount": 1 }
+      }
+    },
+    {
+      "path": "/noise-dim",
+      "viewport": "desktop",
+      "live": {
+        "url": "https://www.example.com/noise-dim",
+        "status": 200,
+        "data": { "title": "Noise", "lang": "de", "h1": [], "textLength": 5, "content": { "textHash": "same", "textLength": 5, "assets": [], "images": [], "structure": [] } }
+      },
+      "staging": {
+        "url": "https://staging.example.com/noise-dim",
+        "status": 200,
+        "data": { "title": "Noise", "lang": "de", "h1": [], "textLength": 5, "content": { "textHash": "same", "textLength": 5, "assets": [], "images": [], "structure": [] } }
+      },
+      "visual": { "width": 1440, "height": 1000, "diff_percent": 4 },
+      "flags": [],
+      "contentDiff": {
+        "text": { "liveHash": "same", "stagingHash": "same", "liveLength": 5, "stagingLength": 5 },
+        "assets": { "missing": [], "extra": [], "liveCount": 0, "stagingCount": 0 },
+        "images": { "sizeMismatches": [] },
+        "structure": { "missing": [], "extra": [], "liveCount": 0, "stagingCount": 0 }
+      }
+    },
+    {
+      "path": "/big-dim",
+      "viewport": "desktop",
+      "live": {
+        "url": "https://www.example.com/big-dim",
+        "status": 200,
+        "data": { "title": "Big", "lang": "de", "h1": [], "textLength": 3, "content": { "textHash": "same2", "textLength": 3, "assets": [], "images": [], "structure": [] } }
+      },
+      "staging": {
+        "url": "https://staging.example.com/big-dim",
+        "status": 200,
+        "data": { "title": "Big", "lang": "de", "h1": [], "textLength": 3, "content": { "textHash": "same2", "textLength": 3, "assets": [], "images": [], "structure": [] } }
+      },
+      "visual": { "width": 1440, "height": 1000, "diff_percent": 8 },
+      "flags": [],
+      "contentDiff": {
+        "text": { "liveHash": "same2", "stagingHash": "same2", "liveLength": 3, "stagingLength": 3 },
+        "assets": { "missing": [], "extra": [], "liveCount": 0, "stagingCount": 0 },
+        "images": { "sizeMismatches": [] },
+        "structure": { "missing": [], "extra": [], "liveCount": 0, "stagingCount": 0 }
+      }
+    }
+  ]
+}

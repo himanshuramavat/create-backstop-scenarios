@@ -1,0 +1,22 @@
+{
+    "version": "2026-12-08",
+    "source": "manual",
+    "paths": [
+        "/",
+        "/impressum",
+        "/datenschutz",
+        "/kontakt",
+        "/404"
+    ],
+    "classes": {
+        "/": "hub",
+        "/impressum": "control",
+        "/datenschutz": "control",
+        "/kontakt": "hub",
+        "/404": "control"
+    },
+    "notes": {
+        "/": "Homepage — review layout and hero",
+        "/impressum": "Legal control page"
+    }
+}
